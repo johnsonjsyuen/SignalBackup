@@ -255,7 +255,8 @@ class HomeViewModelTest {
         val vm = viewModel()
 
         vm.events.test {
-            vm.onSignedIn("user@example.com")
+            googleSignIn.result = GoogleSignInResult.Success("user@example.com")
+            vm.signIn(activity)
             val event = awaitItem()
             assertTrue(event is HomeEvent.ShowMessage)
         }
@@ -344,7 +345,7 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `plain user cancellation shows nothing`() = runTest {
+    fun `ambiguous cancellations give feedback and allow retry`() = runTest {
         settings.state.value = DEFAULT_SETTINGS
         val vm = viewModel()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
@@ -352,8 +353,10 @@ class HomeViewModelTest {
         vm.events.test {
             googleSignIn.error = GetCredentialCancellationException("activity is cancelled by the user.")
             vm.signIn(activity)
+            assertEquals(HomeEvent.ShowMessage(UiText.Res(R.string.sign_in_failed)), awaitItem())
             googleSignIn.error = GetCredentialCancellationException()
             vm.signIn(activity)
+            assertEquals(HomeEvent.ShowMessage(UiText.Res(R.string.sign_in_failed)), awaitItem())
             expectNoEvents()
         }
         assertEquals(2, googleSignIn.calls)
@@ -455,14 +458,6 @@ class HomeViewModelTest {
         }
         assertFalse(vm.uiState.value.authorizing)
         coVerify(exactly = 1) { manualUpload() }
-    }
-
-    @Test
-    fun `user dismissal heuristic`() {
-        assertTrue(HomeViewModel.isUserDismissal(null))
-        assertTrue(HomeViewModel.isUserDismissal("activity is cancelled by the user."))
-        assertFalse(HomeViewModel.isUserDismissal("[16] Account reauth failed."))
-        assertFalse(HomeViewModel.isUserDismissal("Something else"))
     }
 
     @Test

@@ -243,18 +243,16 @@ class HomeViewModel @Inject constructor(
     }
 
     /** Called after Credential Manager sign-in succeeds. */
-    fun onSignedIn(email: String) {
-        viewModelScope.launch {
-            settingsRepository.setGoogleAccountEmail(email)
-            // A fresh sign-in starts a new authorization; clear a flag left stuck by a lost consent result.
-            if (local.value.authorizing) {
-                Log.w(TAG, "Clearing stale authorizing flag after sign-in")
-                pendingConsentAction = null
-                consentLaunched = false
-                local.update { it.copy(authorizing = false) }
-            }
-            authorize(ConsentAction.RESOLVE_FOLDER)
+    private suspend fun onSignedIn(email: String) {
+        settingsRepository.setGoogleAccountEmail(email)
+        // A fresh sign-in starts a new authorization; clear a flag left stuck by a lost consent result.
+        if (local.value.authorizing) {
+            Log.w(TAG, "Clearing stale authorizing flag after sign-in")
+            pendingConsentAction = null
+            consentLaunched = false
+            local.update { it.copy(authorizing = false) }
         }
+        authorize(ConsentAction.RESOLVE_FOLDER)
     }
 
     /** Starts Drive authorization for the setup checklist. */
@@ -334,12 +332,12 @@ class HomeViewModel @Inject constructor(
     }
 
     /** Logs [e] (type and message only; no account data) and returns the message to show, or null. */
-    private fun signInErrorText(e: GetCredentialException): UiText? {
+    private fun signInErrorText(e: GetCredentialException): UiText {
         val message = e.message?.trim()?.trimEnd('.')
         Log.w(TAG, "Sign-in failed: type=${e.type} message=$message")
         return when (e) {
             is GetCredentialCancellationException ->
-                if (isUserDismissal(message)) null
+                if (message.isNullOrBlank() || message.contains("cancel", ignoreCase = true)) UiText.Res(R.string.sign_in_failed)
                 else UiText.Res(R.string.sign_in_failed_config, listOf(message.orEmpty()))
             is NoCredentialException -> UiText.Res(R.string.sign_in_no_accounts)
             else -> UiText.Res(R.string.sign_in_failed_detail, listOf(message ?: e.type))
@@ -403,17 +401,5 @@ class HomeViewModel @Inject constructor(
 
     companion object {
         private const val TAG = "HomeViewModel"
-        /**
-         * True when a [GetCredentialCancellationException] message looks like the user closing the
-         * picker (no message, or one that says it was cancelled). Play services also reports
-         * configuration problems (unregistered signing key, consent screen in Testing) as
-         * cancellation after an account is picked, e.g. "[16] Account reauth failed"; those and any
-         * other unrecognised message are not treated as dismissals.
-         */
-        internal fun isUserDismissal(message: String?): Boolean {
-            if (message.isNullOrBlank()) return true
-            if (message.contains("reauth", ignoreCase = true)) return false
-            return message.contains("cancel", ignoreCase = true)
-        }
     }
 }
