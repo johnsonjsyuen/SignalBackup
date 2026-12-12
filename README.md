@@ -70,8 +70,8 @@ session is time-limited; if it is stopped, the next attempt resumes where it lef
 
 ### Requirements
 
-- JDK 21 (CI uses Temurin 21). The Gradle wrapper (Gradle 9.8.1) is included.
-- Android SDK with platform 37 installed (compileSdk 37, targetSdk 36, minSdk 26).
+- JDK 21 (CI uses Temurin 21). The Gradle wrapper (Gradle 9.9.4) is included.
+- Android SDK with platform 37.1 installed (compileSdk 37.1, targetSdk 36, minSdk 26).
 
 ### Google Cloud project
 
@@ -160,16 +160,16 @@ flowchart TD
 
 | Area | Library (version from `gradle/libs.versions.toml`) |
 |---|---|
-| Build | AGP 9.4.0 (built-in Kotlin), Kotlin 2.4.21, KSP 2.3.11, Gradle 9.8.1 |
-| UI | Jetpack Compose (BOM 2026.09.00), Material 3, Navigation Compose 2.10.2 |
-| DI | Hilt 2.60.1, AndroidX Hilt 1.4.0 |
+| Build | AGP 9.5.3 (built-in Kotlin), Kotlin 2.4.21, KSP 2.3.15, Gradle 9.9.4 |
+| UI | Jetpack Compose (BOM 2026.12.00), Material 3, Navigation Compose 2.10.2 |
+| DI | Hilt 2.61, AndroidX Hilt 1.4.0 |
 | Background | WorkManager 2.12.0 |
 | Storage | Room 2.8.5 (schema v5) |
-| Drive | google-api-client-android 2.9.1, google-api-services-drive v3-rev20261011-2.0.0 |
-| Auth | Credential Manager 1.6.0 + googleid 1.2.1 (sign-in), play-services-auth 21.6.0 `AuthorizationClient` (Drive scope) |
+| Drive | google-api-client-android 2.9.4, google-api-services-drive v3-rev20261206-2.9.4 |
+| Auth | Credential Manager 1.6.0 + googleid 1.2.1 (sign-in), play-services-auth 22.0.0 `AuthorizationClient` (Drive scope) |
 | Files | AndroidX DocumentFile 1.1.0 / SAF |
 | Async | Kotlin Coroutines 1.11.0, kotlinx.serialization 1.11.0 |
-| Tests | JUnit 4.13.2, MockK 1.14.11, Turbine 1.2.1, Robolectric 4.17, work-testing, room-testing |
+| Tests | JUnit 4.13.2, MockK 1.14.13, Turbine 1.2.1, Robolectric 4.18.1, work-testing, room-testing |
 
 ## License
 

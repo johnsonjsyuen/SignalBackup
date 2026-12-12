@@ -14,7 +14,7 @@ Always use subagents and parallelise where possible.
 ./gradlew assembleRelease      # minified release; signed only when KEYSTORE_FILE etc. are set
 ```
 
-JDK 21. compileSdk 37 / targetSdk 36 / minSdk 26, JVM target 17. All versions live in
+JDK 21. compileSdk 37.1 / targetSdk 36 / minSdk 26, JVM target 17. All versions live in
 `gradle/libs.versions.toml`. AGP 9 has built-in Kotlin: only compiler plugins (compose,
 serialization), KSP, Hilt and the Room plugin are applied in `app/build.gradle.kts`. KSP, not kapt.
 `BuildConfig.WEB_CLIENT_ID` comes from the `signalbackup.webClientId` Gradle property or

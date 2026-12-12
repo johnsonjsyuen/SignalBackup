@@ -49,8 +49,9 @@ fun envOrDefault(name: String, default: String): String =
 
 android {
     namespace = "com.johnsonyuen.signalbackup"
-    // 37: current androidx Compose/lifecycle/hilt artifacts are compiled against API 37 and require it.
+    // Compose 1.13.1 requires API 37.1 at compile time; target and minimum SDKs are unchanged.
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "com.johnsonyuen.signalbackup"
